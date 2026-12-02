@@ -7,6 +7,9 @@ React (Vite) + Supabase. Vercel дээр байршуулна.
 - `supabase/002_payments.sql` — төлбөр, эрхийн хэсэг (schema.sql-ийн дараа Run хийнэ)
 - `supabase/003_blanks.sql` — ЭЕШ-ын нөхөх (a, b, c…) даалгавар
 - `supabase/004_blank_parts.sql` — нөхөх даалгаврын дэд хэсгийн оноо
+- `supabase/006_bot.sql` — Grok шалгалтын үр дүн, ботын түлхүүр
+- `supabase/functions/grok-check` — Grok-оор даалгавар бодуулж шалгах (Secrets: `XAI_API_KEY`, сонголтоор `GROK_MODEL`)
+- `supabase/functions/bot-api` — гадны ботод зориулсан API (Багш → Grok бот → Ботын түлхүүр, API)
 - `sample-tests/ESH-2025-A.json`, `ESH-2026-A.json` — ЭЕШ 2025, 2026 А хувилбар (бодолтын тайлбартай)
 - `sample-tests/` — жишээ сорилын файлууд (Багшийн хэсэг → Сорил оруулах)
 - `src/config.js` — сайтын нэр

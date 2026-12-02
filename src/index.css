@@ -346,3 +346,14 @@ select.inline { padding: 6px 10px; width: auto; }
   .scroller { grid-auto-columns: 82%; margin: 0 -20px; padding: 2px 20px 12px; scroll-padding: 0 20px; }
   .toolbar .search { max-width: none; }
 }
+
+/* ---------- Grok бот ---------- */
+.badge.warn-badge { background: var(--chalk-soft); color: var(--chalk); }
+tr.row-warn td { background: rgba(245, 196, 81, 0.06); }
+tr.detail-row td { background: var(--bg); }
+.api-doc { background: var(--bg); border: 1px solid var(--line-soft); border-radius: var(--r); padding: 14px; overflow-x: auto;
+  white-space: pre; line-height: 1.6; color: var(--text); }
+@media (max-width: 720px) {
+  .table-wrap tr.detail-row td { display: block; text-align: left; }
+}
+.code.small { font-size: 0.8rem; letter-spacing: 0; padding: 2px 6px; }
