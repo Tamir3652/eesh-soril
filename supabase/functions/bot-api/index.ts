@@ -30,7 +30,7 @@ function publicQuestion(q: any, test?: any) {
     text: q.text,
     options: q.kind === 'choice' ? (q.options || []).map((o: string, i: number) => ({ letter: LETTERS[i], text: o })) : undefined,
     blanks: q.kind === 'blanks' ? q.options : undefined,
-    image_url: q.image_url ? (q.image_url.startsWith('http') ? q.image_url : SITE + q.image_url) : null,
+    image_url: q.image_url ? (/^(https?:|data:)/i.test(q.image_url) ? q.image_url : SITE + q.image_url) : null,
     points: Number(q.points),
     how_to_answer: q.kind === 'choice' ? 'Нэг үсэг: A, B, C, D, E'
       : q.kind === 'blanks' ? `Үсэг бүрт нэг оронтой тоо, жишээ нь {"${(q.options || ['a'])[0]}":"5"}`

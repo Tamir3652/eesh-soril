@@ -136,6 +136,9 @@ export default function TakeTest() {
             <li><b>{test.question_count}</b> даалгавар</li>
             <li>Хугацаа: <b>{test.duration_min} минут</b>. Цаг дуусахад автоматаар илгээгдэнэ.</li>
             <li>Хариултууд хадгалагдана. Хуудас хаагдвал дахин орж үргэлжлүүлж болно.</li>
+            {test.subject === 'physics' && (
+              <li>Хүндийн хүчний хурдатгалыг <b>g = 10 м/с²</b> гэж аваарай. Зургийг бодит хэмжээгээр өгөөгүй.</li>
+            )}
           </ul>
           {err && <p className="error">{err}</p>}
           {needPlan ? (

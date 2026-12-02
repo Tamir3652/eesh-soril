@@ -33,7 +33,7 @@ function buildPrompt(q: any) {
   // deno-lint-ignore no-explicit-any
   const content: any[] = [{ type: 'text', text: task }]
   if (q.image_url) {
-    const url = q.image_url.startsWith('http') ? q.image_url : SITE + q.image_url
+    const url = /^(https?:|data:)/i.test(q.image_url) ? q.image_url : SITE + q.image_url
     content.push({ type: 'image_url', image_url: { url, detail: 'high' } })
   }
   return content
