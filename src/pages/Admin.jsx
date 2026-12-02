@@ -133,6 +133,13 @@ function validate(p) {
       else Object.entries(q.blanks).forEach(([k, v]) => {
         if (!/^[0-9]$/.test(String(v))) errs.push(`${n}-р асуултын "${k}" нүдэнд нэг оронтой тоо (0-9) байх ёстой`)
       })
+      if (q.parts !== undefined) {
+        if (!Array.isArray(q.parts)) errs.push(`${n}-р асуултын "parts" жагсаалт байх ёстой`)
+        else q.parts.forEach((p) => {
+          ;[...String(p.keys || '')].forEach((l) => { if (!(l in (q.blanks || {}))) errs.push(`${n}-р асуултын parts дотор "${l}" нүд blanks-д алга`) })
+          if (!(Number(p.points) > 0)) errs.push(`${n}-р асуултын parts-ын оноо буруу`)
+        })
+      }
       return
     }
     if (q.answer == null || q.answer === '') errs.push(`${n}-р асуултад "answer" алга`)
@@ -202,7 +209,7 @@ function Import() {
           {parsed.questions.map((q, i) => (
             <div className="card review" key={i}>
               <div className="qhead"><span className="qlabel">Даалгавар {q.label || i + 1}</span>
-                <span className="muted small">{q.points ?? (q.blanks ? Object.keys(q.blanks).length : 1)} оноо
+                <span className="muted small">{q.parts ? q.parts.reduce((s, p) => s + Number(p.points), 0) : q.points ?? (q.blanks ? Object.keys(q.blanks).length : 1)} оноо
                   {!q.blanks && <> · хариулт: <b>{q.answer}</b></>}</span></div>
               <MathText text={q.text} as="div" className="qtext" />
               {q.image_url && <img src={q.image_url} alt="" className="qimg" />}
