@@ -21,8 +21,10 @@ export const isSafeUrl = (u) => /^https:\/\/\S+$/i.test(String(u || '').trim())
 export default function ContactButton({ className = '', showPhone = false }) {
   const [c, setC] = useState(cache)
   useEffect(() => { loadContact().then(setC) }, [])
-  const url = c?.facebook_url?.trim()
-  const phone = c?.contact?.trim()
+  // Холбоосыг утасны талбарт бичсэн бол түүнийг ч ашиглана
+  const rawContact = c?.contact?.trim()
+  const url = isSafeUrl(c?.facebook_url) ? c.facebook_url.trim() : isSafeUrl(rawContact) ? rawContact : ''
+  const phone = isSafeUrl(rawContact) ? '' : rawContact
   if (!isSafeUrl(url) && !(showPhone && phone)) return null
   return (
     <div className={'contact ' + className}>
