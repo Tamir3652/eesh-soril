@@ -1,3 +1,4 @@
+import ContactButton from '../components/ContactButton.jsx'
 import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase'
@@ -102,7 +103,7 @@ export default function Pricing() {
               <button className="btn sm ghost" onClick={() => cancel(p.id)}>Хүсэлт цуцлах</button>
             </div>
           ))}
-          {settings.contact && <p className="small">Холбоо барих: {settings.contact}</p>}
+          <ContactButton showPhone />
         </div>
       )}
 

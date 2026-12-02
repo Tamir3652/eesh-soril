@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../supabase'
 import { fmtDate } from '../auth.jsx'
 import { money } from './Pricing.jsx'
+import { isSafeUrl, resetContactCache } from '../components/ContactButton.jsx'
 
 // ---------- Төлбөр баталгаажуулах ----------
 export function Payments() {
@@ -83,7 +84,8 @@ const SETTING_FIELDS = [
   ['account_number', 'Дансны дугаар (эсвэл IBAN)', '5000 1234 56'],
   ['account_name', 'Хүлээн авагчийн нэр', 'Б. Тамир'],
   ['payment_note', 'Сурагчид харагдах тэмдэглэл', ''],
-  ['contact', 'Холбоо барих (утас, Facebook)', '9911 2233'],
+  ['contact', 'Холбоо барих утас', '9911 2233'],
+  ['facebook_url', 'Facebook хуудасны холбоос ("Холбоо барих" товч)', 'https://www.facebook.com/таны-хуудас'],
 ]
 
 export function Settings() {
@@ -103,9 +105,12 @@ export function Settings() {
 
   async function saveSettings(e) {
     e.preventDefault()
-    const rows = SETTING_FIELDS.map(([key]) => ({ key, value: settings[key] ?? '' }))
+    const fb = (settings.facebook_url ?? '').trim()
+    if (fb && !isSafeUrl(fb)) return setMsg('Facebook холбоос https:// -ээр эхэлсэн бүтэн хаяг байх ёстой.')
+    const rows = SETTING_FIELDS.map(([key]) => ({ key, value: (settings[key] ?? '').trim() }))
     const { error } = await supabase.from('site_settings').upsert(rows)
-    setMsg(error ? error.message : 'Дансны мэдээлэл хадгалагдлаа.')
+    if (!error) resetContactCache()
+    setMsg(error ? error.message : 'Мэдээлэл хадгалагдлаа.')
   }
 
   const setPlan = (i, k, v) => setPlans(plans.map((p, j) => (j === i ? { ...p, [k]: v } : p)))
@@ -154,7 +159,7 @@ export function Settings() {
         + Шинэ багц
       </button>
 
-      <h3 style={{ marginTop: 28 }}>Төлбөр хүлээн авах данс</h3>
+      <h3 style={{ marginTop: 28 }}>Төлбөрийн данс, холбоо барих</h3>
       <form className="card form" style={{ marginTop: 0 }} onSubmit={saveSettings}>
         {SETTING_FIELDS.map(([key, label, ph]) => (
           <label key={key}>{label}

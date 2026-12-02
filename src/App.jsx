@@ -1,3 +1,4 @@
+import ContactButton from './components/ContactButton.jsx'
 import { Routes, Route, Link, NavLink, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from './auth.jsx'
 import { SITE_NAME } from './config'
@@ -72,7 +73,10 @@ export default function App() {
           <Route path="*" element={<div className="container"><h2>Хуудас олдсонгүй</h2></div>} />
         </Routes>
       </main>
-      <footer className="footer">© {new Date().getFullYear()} {SITE_NAME}</footer>
+      <footer className="footer">
+        <ContactButton className="footer-contact" />
+        <div>© {new Date().getFullYear()} {SITE_NAME}</div>
+      </footer>
     </>
   )
 }
