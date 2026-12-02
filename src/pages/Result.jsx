@@ -5,9 +5,10 @@ import MathText from '../components/MathText.jsx'
 import { LETTERS } from './TakeTest.jsx'
 import { fmt } from './Home.jsx'
 
-const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, '').replace(/,/g, '.')
-export const isCorrect = (given, key) =>
-  given !== '' && given != null && String(key ?? '').split('|').some((k) => norm(k) === norm(given))
+import BlankInputs from '../components/BlankInputs.jsx'
+import { scoreQuestion, parseBlanksKey } from '../scoring.js'
+
+const earned = (q, given, key) => scoreQuestion(q, key, given)
 
 export default function Result() {
   const { id } = useParams()
@@ -56,18 +57,20 @@ export default function Result() {
 
       <h3>Даалгавар бүрээр</h3>
       <div className="review-summary">
-        <span className="badge ok">Зөв: {questions.filter((q) => isCorrect(attempt.answers?.[q.id], keys[q.id]?.correct_answer)).length}</span>
+        <span className="badge ok">Бүрэн зөв: {questions.filter((q) => earned(q, attempt.answers?.[q.id], keys[q.id]?.correct_answer) === Number(q.points)).length}</span>
         <span className="badge">Нийт: {questions.length}</span>
       </div>
       {questions.map((q, i) => {
         const given = attempt.answers?.[q.id] ?? ''
         const k = keys[q.id]
-        const ok = isCorrect(given, k?.correct_answer)
+        const got = earned(q, given, k?.correct_answer)
+        const ok = got === Number(q.points)
+        const partial = !ok && got > 0
         return (
-          <div key={q.id} className={'card review ' + (ok ? 'right' : 'wrong')}>
+          <div key={q.id} className={'card review ' + (ok ? 'right' : partial ? 'partial' : 'wrong')}>
             <div className="qhead">
-              <span className="qlabel">{ok ? '✅' : '❌'} Даалгавар {q.label || i + 1}</span>
-              <span className="muted small">{ok ? Number(q.points) : 0} / {Number(q.points)} оноо</span>
+              <span className="qlabel">{ok ? '✅' : partial ? '🟡' : '❌'} Даалгавар {q.label || i + 1}</span>
+              <span className="muted small">{Number(got)} / {Number(q.points)} оноо</span>
             </div>
             <MathText text={q.text} as="div" className="qtext" />
             {q.image_url && <img src={q.image_url} alt="" className="qimg" />}
@@ -83,6 +86,8 @@ export default function Result() {
                   )
                 })}
               </div>
+            ) : q.kind === 'blanks' ? (
+              <BlankInputs letters={q.options || []} value={given} readOnly keyValues={parseBlanksKey(k?.correct_answer)} onChange={() => {}} />
             ) : (
               <p>Таны хариулт: <b>{given || '—'}</b> · Зөв хариулт: <b>{k?.correct_answer?.split('|')[0]}</b></p>
             )}

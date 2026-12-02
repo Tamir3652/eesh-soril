@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../supabase'
 import MathText from '../components/MathText.jsx'
 import { useAuth } from '../auth.jsx'
+import BlankInputs from '../components/BlankInputs.jsx'
+import { isAnswered } from '../scoring.js'
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
@@ -151,7 +153,7 @@ export default function TakeTest() {
 
   const q = questions[current]
   if (!q) return <div className="container">Даалгавар ачаалж байна…</div>
-  const answeredCount = questions.filter((x) => (answers[x.id] ?? '') !== '').length
+  const answeredCount = questions.filter((x) => isAnswered(x, answers[x.id])).length
   const low = left != null && left < 300
 
   return (
@@ -169,7 +171,7 @@ export default function TakeTest() {
         <aside className="qnav">
           {questions.map((x, i) => (
             <button key={x.id}
-              className={'qnum' + (i === current ? ' cur' : '') + ((answers[x.id] ?? '') !== '' ? ' done' : '')}
+              className={'qnum' + (i === current ? ' cur' : '') + (isAnswered(x, answers[x.id]) ? ' done' : '')}
               onClick={() => { clearTimeout(advanceTimer.current); setCurrent(i) }}>
               {x.label || i + 1}
             </button>
@@ -197,6 +199,13 @@ export default function TakeTest() {
                   </button>
                 )
               })}
+            </div>
+          ) : q.kind === 'blanks' ? (
+            <div className="blanks-wrap">
+              <p className="muted small">Үсэг бүрийн нүдэнд нэг оронтой тоо бичнэ.</p>
+              <BlankInputs key={q.id} letters={q.options || []} value={answers[q.id]}
+                onChange={(val) => setAnswer(q.id, val)}
+                onComplete={() => { clearTimeout(advanceTimer.current); advanceTimer.current = setTimeout(goNext, 350) }} />
             </div>
           ) : (
             <label className="input-answer">

@@ -6,6 +6,7 @@ import { LETTERS } from './TakeTest.jsx'
 import { fmt } from './Home.jsx'
 import { fmtDate } from '../auth.jsx'
 import { Payments, Settings, GrantButton } from './AdminPayments.jsx'
+import BlankInputs from '../components/BlankInputs.jsx'
 
 export default function Admin() {
   return (
@@ -111,9 +112,9 @@ const SAMPLE = `{
     {
       "section": "2",
       "label": "2.1",
-      "text": "$\\\\log_2 32$ -ийг бод.",
-      "answer": "5",
-      "points": 2
+      "text": "$x^2 - 7x + 12 = 0$ тэгшитгэлийн шийдүүд $x_1 = a$, $x_2 = b$ $(a < b)$. Шийдүүдийн үржвэр $\\\\overline{cd}$.",
+      "blanks": { "a": "3", "b": "4", "c": "1", "d": "2" },
+      "explanation": "$(x-3)(x-4)=0$, $x_1 x_2 = 12$."
     }
   ]
 }`
@@ -126,6 +127,14 @@ function validate(p) {
   ;(p.questions || []).forEach((q, i) => {
     const n = i + 1
     if (!q.text) errs.push(`${n}-р асуултад "text" алга`)
+    if (q.blanks !== undefined) {
+      if (!q.blanks || typeof q.blanks !== 'object' || Array.isArray(q.blanks) || !Object.keys(q.blanks).length)
+        errs.push(`${n}-р асуултын "blanks" буруу байна`)
+      else Object.entries(q.blanks).forEach(([k, v]) => {
+        if (!/^[0-9]$/.test(String(v))) errs.push(`${n}-р асуултын "${k}" нүдэнд нэг оронтой тоо (0-9) байх ёстой`)
+      })
+      return
+    }
     if (q.answer == null || q.answer === '') errs.push(`${n}-р асуултад "answer" алга`)
     if (q.options) {
       if (!Array.isArray(q.options) || q.options.length < 2) errs.push(`${n}-р асуултын "options" буруу`)
@@ -193,7 +202,8 @@ function Import() {
           {parsed.questions.map((q, i) => (
             <div className="card review" key={i}>
               <div className="qhead"><span className="qlabel">Даалгавар {q.label || i + 1}</span>
-                <span className="muted small">{q.points ?? 1} оноо · хариулт: <b>{q.answer}</b></span></div>
+                <span className="muted small">{q.points ?? (q.blanks ? Object.keys(q.blanks).length : 1)} оноо
+                  {!q.blanks && <> · хариулт: <b>{q.answer}</b></>}</span></div>
               <MathText text={q.text} as="div" className="qtext" />
               {q.image_url && <img src={q.image_url} alt="" className="qimg" />}
               {q.options && (
@@ -204,6 +214,10 @@ function Import() {
                     </div>
                   ))}
                 </div>
+              )}
+              {q.blanks && (
+                <BlankInputs letters={Object.keys(q.blanks).sort()} value={Object.fromEntries(Object.entries(q.blanks).map(([k, v]) => [k, String(v)]))}
+                  readOnly onChange={() => {}} />
               )}
               {q.explanation && <div className="explain"><b>Тайлбар: </b><MathText text={q.explanation} /></div>}
             </div>
