@@ -7,6 +7,7 @@ import { fmt } from './Home.jsx'
 import { fmtDate } from '../auth.jsx'
 import { Payments, Settings, GrantButton } from './AdminPayments.jsx'
 import BlankInputs from '../components/BlankInputs.jsx'
+import { SUBJECTS, subjectOf } from '../config'
 
 export default function Admin() {
   return (
@@ -34,6 +35,7 @@ export default function Admin() {
 function TestList() {
   const [tests, setTests] = useState(null)
   const [delId, setDelId] = useState(null)
+  const [subj, setSubj] = useState('all')
   const load = () =>
     supabase.from('tests').select('*,questions(count),attempts(count)').order('created_at', { ascending: false })
       .then(({ data }) => setTests(data ?? []))
@@ -55,14 +57,29 @@ function TestList() {
   if (!tests) return <p>Ачаалж байна…</p>
   if (!tests.length) return <p className="muted">Сорил алга. <Link to="/admin/import">Шинэ сорил оруулах</Link></p>
 
+  const list = tests.filter((t) => subj === 'all' || (t.subject ?? 'math') === subj)
   return (
+    <>
+    <div className="seg" style={{ marginBottom: 14 }}>
+      <button className={subj === 'all' ? 'active' : ''} onClick={() => setSubj('all')}>Бүгд ({tests.length})</button>
+      {SUBJECTS.map((s) => (
+        <button key={s.id} className={subj === s.id ? 'active' : ''} onClick={() => setSubj(s.id)}>
+          {s.icon} {s.name} ({tests.filter((t) => (t.subject ?? 'math') === s.id).length})
+        </button>
+      ))}
+    </div>
     <div className="card table-wrap">
       <table>
-        <thead><tr><th>Нэр</th><th>Даалгавар</th><th>Минут</th><th>Өгсөн</th><th>Төлөв</th><th>Үнэ</th><th></th></tr></thead>
+        <thead><tr><th>Нэр</th><th>Хичээл</th><th>Даалгавар</th><th>Минут</th><th>Өгсөн</th><th>Төлөв</th><th>Үнэ</th><th></th></tr></thead>
         <tbody>
-          {tests.map((t) => (
+          {list.map((t) => (
             <tr key={t.id}>
               <td data-label="Нэр"><input className="inline" defaultValue={t.title} onBlur={(e) => e.target.value !== t.title && saveField(t, 'title', e.target.value)} /></td>
+              <td data-label="Хичээл">
+                <select className="inline" value={t.subject ?? 'math'} onChange={(e) => saveField(t, 'subject', e.target.value)}>
+                  {SUBJECTS.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </td>
               <td data-label="Даалгавар">{t.questions?.[0]?.count ?? 0}</td>
               <td data-label="Минут"><input className="inline num" type="number" min="1" defaultValue={t.duration_min}
                 onBlur={(e) => Number(e.target.value) !== t.duration_min && saveField(t, 'duration_min', Number(e.target.value))} /></td>
@@ -90,13 +107,15 @@ function TestList() {
         </tbody>
       </table>
       <p className="muted small">Нэр, минутыг шууд засаад өөр газар дарахад хадгалагдана. "Нээлттэй" болсон сорилыг сурагчид харна.
-        "Үнэгүй" сорилыг эрхгүй сурагч ч өгнө.</p>
+        "Үнэгүй" сорилыг эрхгүй сурагч ч өгнө. Хичээлийг сольж болно.</p>
     </div>
+    </>
   )
 }
 
 const SAMPLE = `{
   "title": "ЭЕШ сорил №1",
+  "subject": "math",
   "description": "Математикийн ерөнхий сорил",
   "duration_min": 100,
   "published": false,
@@ -123,6 +142,8 @@ function validate(p) {
   const errs = []
   if (!p || typeof p !== 'object') return ['JSON объект биш байна']
   if (!p.title) errs.push('"title" (сорилын нэр) алга')
+  if (p.subject != null && !SUBJECTS.some((s) => s.id === p.subject))
+    errs.push('"subject" нь ' + SUBJECTS.map((s) => `"${s.id}"`).join(' эсвэл ') + ' байх ёстой')
   if (!Array.isArray(p.questions) || !p.questions.length) errs.push('"questions" жагсаалт хоосон')
   ;(p.questions || []).forEach((q, i) => {
     const n = i + 1
@@ -188,7 +209,8 @@ function Import() {
   return (
     <div>
       <div className="card">
-        <p>Сорилын файлыг (<code>.json</code>) сонгох эсвэл доорх хэсэгт хуулж тавина уу. Томьёог <code>$...$</code> дотор бичнэ.</p>
+        <p>Сорилын файлыг (<code>.json</code>) сонгох эсвэл доорх хэсэгт хуулж тавина уу. Томьёог <code>$...$</code> дотор бичнэ.
+          Хичээл: <code>"subject": "math"</code> (математик) эсвэл <code>"subject": "physics"</code> (физик) — бичээгүй бол математик.</p>
         <div className="row gap wrap">
           <label className="btn">📄 Файл сонгох<input type="file" accept=".json,application/json" hidden onChange={onFile} /></label>
           <button className="btn ghost" onClick={() => check(SAMPLE)}>Жишээ харах</button>
@@ -205,7 +227,7 @@ function Import() {
 
       {parsed && !errs.length && (
         <>
-          <h3>Урьдчилан харах: {parsed.title}</h3>
+          <h3>Урьдчилан харах: {parsed.title} <span className="badge">{subjectOf(parsed.subject).name}</span></h3>
           {parsed.questions.map((q, i) => (
             <div className="card review" key={i}>
               <div className="qhead"><span className="qlabel">Даалгавар {q.label || i + 1}</span>

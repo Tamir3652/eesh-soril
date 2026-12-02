@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { supabase } from '../supabase'
-import { useAuth, canStartTest, fmtDate } from '../auth.jsx'
+import { useAuth, fmtDate } from '../auth.jsx'
+import { SUBJECTS } from '../config'
+import { useTests } from '../useTests'
+import TestCard from '../components/TestCard.jsx'
 import MathText from '../components/MathText.jsx'
 import { LETTERS } from './TakeTest.jsx'
 
-export const fmt = (n) => (n == null ? '-' : Number(n).toString())
+export { fmt } from '../components/TestCard.jsx'
 
 function AccessBanner() {
   const { isAdmin, hasPlan, paidUntil, access } = useAuth()
@@ -76,43 +78,77 @@ function DemoQuestion() {
   )
 }
 
-export default function Home() {
-  const auth = useAuth()
-  const { user } = auth
-  const [tests, setTests] = useState(null)
-  const [done, setDone] = useState({})
+const PICK_KEY = 'eesh-subject'
+function loadPick() {
+  try { return localStorage.getItem(PICK_KEY) || 'all' } catch { return 'all' }
+}
 
+// Хажуу тийш гүйлгэдэг нэг хичээлийн мөр
+function SubjectRow({ subject, tests, best }) {
+  const ref = useRef(null)
+  const [edge, setEdge] = useState({ start: true, end: true })
+  const update = () => {
+    const el = ref.current
+    if (!el) return
+    setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
+  }
   useEffect(() => {
-    if (!user) return
-    supabase.from('tests').select('id,title,description,duration_min,published,is_free,question_count')
-      .eq('published', true).order('created_at', { ascending: false })
-      .then(({ data }) => setTests(data ?? []))
-    supabase.from('attempts').select('test_id,score,max_score,submitted_at')
-      .eq('user_id', user.id).not('submitted_at', 'is', null)
-      .then(({ data }) => {
-        const best = {}
-        for (const a of data ?? []) {
-          if (!best[a.test_id] || a.score > best[a.test_id].score) best[a.test_id] = a
-        }
-        setDone(best)
-      })
-  }, [user])
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [tests])
+  const go = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: 'smooth' })
+
+  return (
+    <section className="subject-row">
+      <div className="row between subject-head">
+        <h3><span className="subject-icon">{subject.icon}</span>{subject.name} <span className="muted count">{tests.length}</span></h3>
+        <div className="row gap">
+          <button className="arrow" aria-label="Өмнөх" disabled={edge.start} onClick={() => go(-1)}>‹</button>
+          <button className="arrow" aria-label="Дараах" disabled={edge.end} onClick={() => go(1)}>›</button>
+          <Link to={`/subject/${subject.id}`} className="see-all">Бүгдийг харах →</Link>
+        </div>
+      </div>
+      {tests.length === 0
+        ? <p className="muted empty-row">{subject.name}ийн сорил удахгүй нэмэгдэнэ.</p>
+        : (
+          <div className="scroller" ref={ref} onScroll={update}>
+            {tests.slice(0, 12).map((t) => <TestCard key={t.id} test={t} best={best[t.id]} />)}
+            {tests.length > 12 && (
+              <Link to={`/subject/${subject.id}`} className="card more-card">
+                <b>+{tests.length - 12}</b><span>Бүгдийг харах</span>
+              </Link>
+            )}
+          </div>
+        )}
+    </section>
+  )
+}
+
+export default function Home() {
+  const { user } = useAuth()
+  const { tests, best } = useTests(user)
+  const [pick, setPick] = useState(loadPick)
+  const choose = (id) => {
+    setPick(id)
+    try { localStorage.setItem(PICK_KEY, id) } catch { /* хадгалахгүй байж болно */ }
+  }
 
   if (!user) {
     return (
       <div className="hero">
         <div className="container hero-grid">
           <div>
-            <h1>Математикийн ЭЕШ-д сорилоор бэлд</h1>
+            <h1>Математик, физикийн ЭЕШ-д сорилоор бэлд</h1>
             <p className="lead">Жинхэнэ шалгалт шиг цагтай сорил өгч, алдсан даалгавар бүрийнхээ тайлбарыг шууд хар.</p>
             <div className="hero-actions">
               <Link to="/register" className="btn lg">Үнэгүй сорил өгөх</Link>
               <Link to="/login" className="btn ghost lg">Нэвтрэх</Link>
             </div>
             <ul className="hero-facts">
+              <li><b>2</b> Математик, физик — хичээлээ сонгоод сорил өг</li>
               <li><b>1</b> Бүртгүүлэхэд эхний сорил үнэгүй</li>
               <li><b>A–E</b> ЭЕШ-ийн загвараар сонгох ба нөхөх даалгавар</li>
-              <li><b>100'</b> Жинхэнэ шалгалт шиг цаг хэмжинэ</li>
             </ul>
             <p className="muted small" style={{ marginTop: 24 }}><Link to="/pricing">Эрхийн багц, үнэ</Link></p>
           </div>
@@ -122,32 +158,23 @@ export default function Home() {
     )
   }
 
+  const shown = SUBJECTS.filter((s) => pick === 'all' || s.id === pick)
   return (
     <div className="container">
       <AccessBanner />
       <div className="page-title"><h2>Сорилууд</h2></div>
-      {tests === null && <p>Ачаалж байна…</p>}
-      {tests?.length === 0 && <p className="muted">Одоогоор нээлттэй сорил алга байна.</p>}
-      <div className="grid">
-        {tests?.map((t) => {
-          const b = done[t.id]
-          const open = canStartTest(t, auth)
-          return (
-            <div className={'card test-card' + (open ? '' : ' locked')} key={t.id}>
-              <div className="row between">
-                <h3>{t.title}</h3>
-                {t.is_free && <span className="badge ok">Үнэгүй</span>}
-              </div>
-              {t.description && <p className="muted">{t.description}</p>}
-              <div className="meta"><span className="chip">{t.question_count ?? 0} даалгавар</span><span className="chip">{t.duration_min} минут</span></div>
-              {b && <p className="badge ok">Хамгийн өндөр: {fmt(b.score)} / {fmt(b.max_score)}</p>}
-              {open
-                ? <Link to={`/test/${t.id}`} className="btn">{b ? 'Дахин өгөх' : 'Эхлэх'}</Link>
-                : <Link to="/pricing" className="btn ghost">🔒 Эрх авах</Link>}
-            </div>
-          )
-        })}
+      <div className="seg subject-pick" role="tablist" aria-label="Хичээл сонгох">
+        <button role="tab" aria-selected={pick === 'all'} className={pick === 'all' ? 'active' : ''} onClick={() => choose('all')}>Бүх хичээл</button>
+        {SUBJECTS.map((s) => (
+          <button key={s.id} role="tab" aria-selected={pick === s.id} className={pick === s.id ? 'active' : ''} onClick={() => choose(s.id)}>
+            {s.icon} {s.name}
+          </button>
+        ))}
       </div>
+      {tests === null && <p>Ачаалж байна…</p>}
+      {tests && shown.map((s) => (
+        <SubjectRow key={s.id} subject={s} tests={tests.filter((t) => (t.subject ?? 'math') === s.id)} best={best} />
+      ))}
     </div>
   )
 }

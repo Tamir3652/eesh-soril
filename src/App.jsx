@@ -11,6 +11,7 @@ import Admin from './pages/Admin.jsx'
 import Account from './pages/Account.jsx'
 import Forgot from './pages/Forgot.jsx'
 import Pricing from './pages/Pricing.jsx'
+import Subject from './pages/Subject.jsx'
 
 function RequireAuth({ children, admin }) {
   const { user, isAdmin, loading, profile } = useAuth()
@@ -65,6 +66,7 @@ export default function App() {
           <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/test/:id" element={<RequireAuth><TakeTest /></RequireAuth>} />
           <Route path="/result/:id" element={<RequireAuth><Result /></RequireAuth>} />
+          <Route path="/subject/:id" element={<RequireAuth><Subject /></RequireAuth>} />
           <Route path="/my" element={<RequireAuth><MyResults /></RequireAuth>} />
           <Route path="/admin/*" element={<RequireAuth admin><Admin /></RequireAuth>} />
           <Route path="*" element={<div className="container"><h2>Хуудас олдсонгүй</h2></div>} />

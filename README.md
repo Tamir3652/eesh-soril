@@ -27,6 +27,7 @@ where id = (select id from auth.users where email = 'ТАНЫ_ИМЭЙЛ');
 ```json
 {
   "title": "Сорилын нэр",
+  "subject": "math",
   "duration_min": 100,
   "published": false,
   "questions": [
@@ -36,6 +37,7 @@ where id = (select id from auth.users where email = 'ТАНЫ_ИМЭЙЛ');
   ]
 }
 ```
+- `subject`: `"math"` (математик) эсвэл `"physics"` (физик). Бичээгүй бол математик. Хуучин сайтад анх нэг удаа `supabase/005_subjects.sql`-ийг ажиллуулна.
 - `options` байвал сонгох даалгавар (хариулт A–E).
 - `blanks` байвал ЭЕШ-ын II хэсгийн нөхөх даалгавар: үсэг бүрт нэг оронтой тоо (0–9). Оноо нь анхдагчаар нүдний тоотой тэнцүү, нүд бүрээр хэсэгчлэн тооцно.
 - `parts` нэмбэл ЭЕШ шиг дэд хэсгээр оноо өгнө: `"parts": [{"keys":"abcd","points":3}, {"keys":"ef","points":2}]` — хэсгийн бүх нүд зөв бол тэр хэсгийн оноо бүтнээрээ.
