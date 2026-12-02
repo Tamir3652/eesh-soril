@@ -4,6 +4,8 @@ import { supabase } from '../supabase'
 import MathText from '../components/MathText.jsx'
 import { LETTERS } from './TakeTest.jsx'
 import { fmt } from './Home.jsx'
+import { fmtDate } from '../auth.jsx'
+import { Payments, Settings, GrantButton } from './AdminPayments.jsx'
 
 export default function Admin() {
   return (
@@ -13,11 +15,15 @@ export default function Admin() {
         <NavLink to="/admin" end>Сорилууд</NavLink>
         <NavLink to="/admin/import">Сорил оруулах</NavLink>
         <NavLink to="/admin/students">Сурагчид</NavLink>
+        <NavLink to="/admin/payments">Төлбөр</NavLink>
+        <NavLink to="/admin/settings">Үнэ, данс</NavLink>
       </div>
       <Routes>
         <Route index element={<TestList />} />
         <Route path="import" element={<Import />} />
         <Route path="students" element={<Students />} />
+        <Route path="payments" element={<Payments />} />
+        <Route path="settings" element={<Settings />} />
         <Route path="results/:id" element={<TestResults />} />
       </Routes>
     </div>
@@ -51,7 +57,7 @@ function TestList() {
   return (
     <div className="card table-wrap">
       <table>
-        <thead><tr><th>Нэр</th><th>Даалгавар</th><th>Минут</th><th>Өгсөн</th><th>Төлөв</th><th></th></tr></thead>
+        <thead><tr><th>Нэр</th><th>Даалгавар</th><th>Минут</th><th>Өгсөн</th><th>Төлөв</th><th>Үнэ</th><th></th></tr></thead>
         <tbody>
           {tests.map((t) => (
             <tr key={t.id}>
@@ -63,6 +69,11 @@ function TestList() {
               <td data-label="Төлөв">
                 <button className={'btn sm ' + (t.published ? 'ok' : 'ghost')} onClick={() => toggle(t)}>
                   {t.published ? 'Нээлттэй' : 'Хаалттай'}
+                </button>
+              </td>
+              <td data-label="Үнэ">
+                <button className={'btn sm ' + (t.is_free ? 'ok' : 'ghost')} onClick={() => saveField(t, 'is_free', !t.is_free)}>
+                  {t.is_free ? 'Үнэгүй' : 'Төлбөртэй'}
                 </button>
               </td>
               <td className="td-action">
@@ -77,7 +88,8 @@ function TestList() {
           ))}
         </tbody>
       </table>
-      <p className="muted small">Нэр, минутыг шууд засаад өөр газар дарахад хадгалагдана. "Нээлттэй" болсон сорилыг сурагчид харна.</p>
+      <p className="muted small">Нэр, минутыг шууд засаад өөр газар дарахад хадгалагдана. "Нээлттэй" болсон сорилыг сурагчид харна.
+        "Үнэгүй" сорилыг эрхгүй сурагч ч өгнө.</p>
     </div>
   )
 }
@@ -261,9 +273,12 @@ function Students() {
   const [rows, setRows] = useState(null)
   const [q, setQ] = useState('')
   useEffect(() => {
-    supabase.from('profiles').select('id,full_name,school,grade,phone,role,created_at,attempts(count)')
-      .order('created_at', { ascending: false }).then(({ data }) => setRows(data ?? []))
+    load()
   }, [])
+  function load() {
+    supabase.from('profiles').select('id,full_name,school,grade,phone,role,created_at,paid_until,attempts(count)')
+      .order('created_at', { ascending: false }).then(({ data }) => setRows(data ?? []))
+  }
   if (!rows) return <p>Ачаалж байна…</p>
   const list = rows.filter((r) => `${r.full_name} ${r.school}`.toLowerCase().includes(q.toLowerCase()))
   return (
@@ -271,7 +286,7 @@ function Students() {
       <input className="search" placeholder="Нэр, сургуулиар хайх…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="card table-wrap">
         <table>
-          <thead><tr><th>Нэр</th><th>Сургууль</th><th>Анги</th><th>Утас</th><th>Өгсөн сорил</th><th>Бүртгүүлсэн</th></tr></thead>
+          <thead><tr><th>Нэр</th><th>Сургууль</th><th>Анги</th><th>Утас</th><th>Өгсөн сорил</th><th>Бүртгүүлсэн</th><th>Эрх</th><th></th></tr></thead>
           <tbody>
             {list.map((r) => (
               <tr key={r.id}>
@@ -279,6 +294,9 @@ function Students() {
                 <td data-label="Сургууль">{r.school}</td><td data-label="Анги">{r.grade}</td><td data-label="Утас">{r.phone}</td>
                 <td data-label="Өгсөн сорил">{r.attempts?.[0]?.count ?? 0}</td>
                 <td data-label="Бүртгүүлсэн">{new Date(r.created_at).toLocaleDateString('mn-MN')}</td>
+                <td data-label="Эрх">{r.paid_until && new Date(r.paid_until) > new Date()
+                  ? <span className="badge ok">{fmtDate(r.paid_until)} хүртэл</span> : <span className="muted small">—</span>}</td>
+                <td className="td-action">{r.role !== 'admin' && <GrantButton student={r} onDone={load} />}</td>
               </tr>
             ))}
           </tbody>

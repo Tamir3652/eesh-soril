@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../supabase'
 import MathText from '../components/MathText.jsx'
+import { useAuth } from '../auth.jsx'
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
@@ -25,28 +26,38 @@ export default function TakeTest() {
   const [err, setErr] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [needPlan, setNeedPlan] = useState(false)
+  const { refreshProfile } = useAuth()
   const answersRef = useRef(answers)
   useEffect(() => { answersRef.current = answers }, [answers])
   const submittedRef = useRef(false)
 
   useEffect(() => {
     (async () => {
-      const { data: t, error } = await supabase.from('tests').select('*').eq('id', id).maybeSingle()
+      const { data: t, error } = await supabase.from('tests').select('*,question_count').eq('id', id).maybeSingle()
       if (error || !t) return setErr('Тест олдсонгүй.')
       setTest(t)
-      const { data: qs } = await supabase.from('questions')
-        .select('id,position,section,label,kind,text,image_url,options,points')
-        .eq('test_id', id).order('position')
-      setQuestions(qs ?? [])
     })()
   }, [id])
+
+  async function loadQuestions() {
+    const { data: qs } = await supabase.from('questions')
+      .select('id,position,section,label,kind,text,image_url,options,points')
+      .eq('test_id', id).order('position')
+    setQuestions(qs ?? [])
+  }
 
   const storageKey = attempt ? `answers-${attempt.id}` : null
 
   async function start() {
     setErr('')
     const { data, error } = await supabase.rpc('start_attempt', { p_test: id })
-    if (error) return setErr(error.message)
+    if (error) {
+      if (error.message.includes('NEED_PLAN')) return setNeedPlan(true)
+      return setErr(error.message)
+    }
+    await loadQuestions()
+    refreshProfile()
     let saved = {}
     try { saved = JSON.parse(localStorage.getItem(`answers-${data.id}`) || '{}') } catch { /* ignore */ }
     setAnswers({ ...(data.answers || {}), ...saved })
@@ -105,18 +116,26 @@ export default function TakeTest() {
           <h2>{test.title}</h2>
           {test.description && <p>{test.description}</p>}
           <ul className="rules">
-            <li><b>{questions.length}</b> даалгавар</li>
+            <li><b>{test.question_count}</b> даалгавар</li>
             <li>Хугацаа: <b>{test.duration_min} минут</b>. Цаг дуусахад автоматаар илгээгдэнэ.</li>
             <li>Хариултууд хадгалагдана. Хуудас хаагдвал дахин орж үргэлжлүүлж болно.</li>
           </ul>
           {err && <p className="error">{err}</p>}
-          <button className="btn lg" onClick={start} disabled={!questions.length}>Сорил эхлүүлэх</button>
+          {needPlan ? (
+            <div className="banner warn">
+              <span>🔒 Үнэгүй сорилоо ашигласан тул энэ сорилыг өгөхийн тулд эрх авах шаардлагатай.</span>
+              <Link to="/pricing" className="btn sm">Эрх авах</Link>
+            </div>
+          ) : (
+            <button className="btn lg" onClick={start} disabled={!test.question_count}>Сорил эхлүүлэх</button>
+          )}
         </div>
       </div>
     )
   }
 
   const q = questions[current]
+  if (!q) return <div className="container">Даалгавар ачаалж байна…</div>
   const answeredCount = questions.filter((x) => (answers[x.id] ?? '') !== '').length
   const low = left != null && left < 300
 

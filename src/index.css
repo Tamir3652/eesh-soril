@@ -80,12 +80,35 @@ textarea { margin: 12px 0; resize: vertical; }
 input.inline { border-color: transparent; padding: 4px 6px; background: transparent; }
 input.inline:hover { border-color: var(--line); }
 input.inline.num { width: 70px; }
+input.num-sm { width: 90px; }
+input[type=checkbox] { width: 20px; height: 20px; }
 
 /* Hero */
 .hero { padding: 60px 0; }
 .hero h1 { font-size: 2.6rem; margin-bottom: 8px; }
 .lead { font-size: 1.2rem; color: var(--muted); }
 .features { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 10px; font-size: 1.05rem; }
+
+/* Banners / pricing */
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: var(--radius); margin-bottom: 16px; border: 1px solid; }
+.banner.ok { background: #e9f8f0; border-color: #bfe8d2; }
+.banner.info { background: #eef3ff; border-color: #c9d6fb; }
+.banner.warn { background: #fff7e8; border-color: #f3dcab; }
+.nav a.nav-cta { color: var(--primary); font-weight: 700; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 18px 0; }
+.plan { text-align: center; margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.plan h3 { margin: 0; }
+.price { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+.pay-info h3 { margin-top: 0; }
+.pay-request { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.pay-request:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+.pay-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 12px 0; align-items: center; }
+.pay-list dt { color: var(--muted); font-size: 0.9rem; }
+.pay-list dd { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.code { font-family: ui-monospace, Menlo, monospace; font-size: 1.1rem; letter-spacing: 1px; background: #fff3c4; padding: 2px 8px; border-radius: 6px; }
+.test-card.locked { opacity: 0.75; }
+.test-card .row.between h3 { flex: 1; }
 
 /* Test list */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
@@ -188,3 +211,4 @@ th { background: #f8f9fc; font-weight: 600; color: var(--muted); }
   .table-wrap td input.inline:not(.num) { flex: 1; }
   .table-wrap > .muted { padding: 0; }
 }
+.table-wrap td.td-action:empty { display: none; }
