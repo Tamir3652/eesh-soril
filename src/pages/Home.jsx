@@ -1,6 +1,7 @@
+import PlanStatus from '../components/PlanStatus.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth, fmtDate } from '../auth.jsx'
+import { useAuth } from '../auth.jsx'
 import { SUBJECTS } from '../config'
 import { useTests } from '../useTests'
 import TestCard from '../components/TestCard.jsx'
@@ -8,34 +9,6 @@ import MathText from '../components/MathText.jsx'
 import { LETTERS } from './TakeTest.jsx'
 
 export { fmt } from '../components/TestCard.jsx'
-
-function AccessBanner() {
-  const { isAdmin, hasPlan, paidUntil, access } = useAuth()
-  if (isAdmin || !access) return null
-  if (hasPlan) {
-    const days = Math.ceil((paidUntil - new Date()) / 86400000)
-    return (
-      <div className={'banner ' + (days <= 5 ? 'warn' : 'ok')}>
-        <span>{days <= 5 ? '⏳' : '✅'} Таны эрх <b>{fmtDate(paidUntil)}</b> хүртэл идэвхтэй ({days} хоног үлдсэн).
-          {days <= 5 && ' Удахгүй дуусах тул сунгаарай.'}</span>
-        <Link to="/pricing" className={'btn sm' + (days <= 5 ? '' : ' ghost')}>Эрх сунгах</Link>
-      </div>
-    )
-  }
-  if (!access.free_used) {
-    return (
-      <div className="banner info">
-        🎁 Танд <b>1 үнэгүй сорил</b> өгөх эрх байна. Дурын сорилоо сонгоод эхлээрэй!
-      </div>
-    )
-  }
-  return (
-    <div className="banner warn">
-      <span>🔒 Үнэгүй сорилоо ашигласан байна. Бүх сорилыг хязгааргүй өгөхийн тулд эрх аваарай.</span>
-      <Link to="/pricing" className="btn sm">Эрх авах</Link>
-    </div>
-  )
-}
 
 const DEMO = {
   text: '$\\log_2 x + \\log_2 (x - 2) = 3$ тэгшитгэлийг бод.',
@@ -162,7 +135,7 @@ export default function Home() {
   const shown = SUBJECTS.filter((s) => pick === 'all' || s.id === pick)
   return (
     <div className="container">
-      <AccessBanner />
+      <PlanStatus />
       <div className="page-title"><h2>Сорилууд</h2></div>
       <div className="seg subject-pick" role="tablist" aria-label="Хичээл сонгох">
         <button role="tab" aria-selected={pick === 'all'} className={pick === 'all' ? 'active' : ''} onClick={() => choose('all')}>Бүх хичээл</button>

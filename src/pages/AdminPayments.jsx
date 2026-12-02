@@ -136,28 +136,32 @@ export function Settings() {
     <div>
       {msg && <p className="success">{msg}</p>}
       <h3>Эрхийн багцууд</h3>
-      <div className="card table-wrap">
-        <table>
-          <thead><tr><th>Нэр</th><th>Хоног</th><th>Үнэ (₮)</th><th>Дараалал</th><th>Идэвхтэй</th><th>Онцгой</th><th>Нэмэлт тайлбар</th><th></th></tr></thead>
-          <tbody>
-            {plans.map((p, i) => (
-              <tr key={p.id || 'new' + i}>
-                <td data-label="Нэр"><input value={p.name} onChange={(e) => setPlan(i, 'name', e.target.value)} /></td>
-                <td data-label="Хоног"><input type="number" min="1" className="num-sm" value={p.days} onChange={(e) => setPlan(i, 'days', e.target.value)} /></td>
-                <td data-label="Үнэ (₮)"><input type="number" min="0" step="500" className="num-sm" value={p.price} onChange={(e) => setPlan(i, 'price', e.target.value)} /></td>
-                <td data-label="Дараалал"><input type="number" className="num-sm" value={p.sort} onChange={(e) => setPlan(i, 'sort', e.target.value)} /></td>
-                <td data-label="Идэвхтэй"><input type="checkbox" checked={p.active} onChange={(e) => setPlan(i, 'active', e.target.checked)} /></td>
-                <td data-label="Онцгой санал"><input type="checkbox" checked={Boolean(p.featured)} onChange={(e) => setPlan(i, 'featured', e.target.checked)} /></td>
-                <td data-label="Нэмэлт тайлбар"><input className="plan-note-input" value={p.note ?? ''} maxLength={140}
-                  placeholder="Жишээ нь: ЭЕШ хүртэл хамгийн хэмнэлттэй" onChange={(e) => setPlan(i, 'note', e.target.value)} /></td>
-                <td className="td-action">
-                  <button className="btn sm" onClick={() => savePlan(p)}>Хадгалах</button>{' '}
-                  <button className="btn sm ghost" onClick={() => removePlan(p)}>Устгах</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="plan-editor">
+        {plans.map((p, i) => (
+          <div key={p.id || 'new' + i} className={'card plan-edit' + (p.featured ? ' is-featured' : '') + (p.active ? '' : ' is-off')}>
+            <div className="plan-edit-head">
+              <input className="plan-edit-name" value={p.name} placeholder="Багцын нэр" onChange={(e) => setPlan(i, 'name', e.target.value)} />
+              {p.featured && <span className="plan-badge static">Онцгой санал</span>}
+            </div>
+            <div className="plan-edit-grid">
+              <label>Хоног<input type="number" min="1" value={p.days} onChange={(e) => setPlan(i, 'days', e.target.value)} /></label>
+              <label>Үнэ (₮)<input type="number" min="0" step="500" value={p.price} onChange={(e) => setPlan(i, 'price', e.target.value)} /></label>
+              <label>Дараалал<input type="number" value={p.sort} onChange={(e) => setPlan(i, 'sort', e.target.value)} /></label>
+            </div>
+            <label>Нэмэлт тайлбар
+              <input value={p.note ?? ''} maxLength={140} placeholder="Жишээ нь: ЭЕШ хүртэл хамгийн хэмнэлттэй"
+                onChange={(e) => setPlan(i, 'note', e.target.value)} />
+            </label>
+            <div className="plan-edit-toggles">
+              <label className="check"><input type="checkbox" checked={p.active} onChange={(e) => setPlan(i, 'active', e.target.checked)} /> Идэвхтэй</label>
+              <label className="check"><input type="checkbox" checked={Boolean(p.featured)} onChange={(e) => setPlan(i, 'featured', e.target.checked)} /> Онцгой санал</label>
+            </div>
+            <div className="plan-edit-actions">
+              <button className="btn sm" onClick={() => savePlan(p)}>Хадгалах</button>
+              <button className="btn sm ghost" onClick={() => removePlan(p)}>Устгах</button>
+            </div>
+          </div>
+        ))}
       </div>
       <p className="muted small">"Онцгой" гэж тэмдэглэсэн багц сурагчдад тод өнгөөр, "Онцгой санал" гэсэн шошготой харагдана. Нэмэлт тайлбар нь үнийн доор гарна.</p>
       <button className="btn ghost" onClick={() => setPlans([...plans, { name: '', days: 30, price: 0, active: true, sort: plans.length + 1, featured: false, note: '' }])}>

@@ -393,3 +393,42 @@ input.plan-note-input { min-width: 220px; }
 .account-plan + .form { margin-top: 16px; }
 .plan-until { margin: 0 0 6px; color: var(--ok); }
 .plan-until b { color: var(--ok); }
+
+/* ---------- Сурагчийн эрхийн төлөв ---------- */
+.plan-status { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px;
+  background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 18px 22px; margin-bottom: 22px; }
+.ps-count { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 104px;
+  padding: 10px 14px; border-radius: var(--r); background: var(--chalk-soft); }
+.ps-num { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1; color: var(--chalk); font-variant-numeric: tabular-nums; }
+.ps-unit { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-top: 6px; white-space: nowrap; }
+.ps-title { font-family: var(--display); font-weight: 600; font-size: 1.05rem; }
+.ps-sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+.ps-bar { height: 6px; background: var(--bg); border-radius: 6px; margin-top: 10px; overflow: hidden; max-width: 340px; }
+.ps-bar > span { display: block; height: 100%; background: var(--chalk); border-radius: 6px; }
+.plan-status.tone-low .ps-count { background: var(--bad-soft); }
+.plan-status.tone-low .ps-num { color: var(--bad); }
+.plan-status.tone-low .ps-bar > span { background: var(--bad); }
+.plan-status.tone-info .ps-count { background: var(--info-soft); }
+.plan-status.tone-info .ps-num { color: var(--info); }
+.account-plan { margin-top: 28px; margin-bottom: 0; }
+.account-plan + .form { margin-top: 16px; }
+@media (max-width: 720px) {
+  .plan-status { grid-template-columns: auto 1fr; gap: 14px; padding: 14px; }
+  .ps-count { width: 88px; padding: 8px 6px; }
+  .ps-num { font-size: 1.6rem; }
+  .ps-cta { grid-column: 1 / -1; width: 100%; }
+}
+
+/* ---------- Багшийн багц засварлагч ---------- */
+.plan-editor { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 14px; }
+.plan-edit { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.plan-edit.is-featured { border: 2px solid var(--chalk); }
+.plan-edit.is-off { opacity: 0.6; }
+.plan-edit-head { display: flex; align-items: center; gap: 10px; }
+.plan-edit-name { font-family: var(--display); font-weight: 600; font-size: 1.05rem; }
+.plan-edit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.plan-edit-grid input { padding: 9px 10px; }
+.plan-edit-toggles { display: flex; gap: 18px; flex-wrap: wrap; }
+label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-weight: 600; cursor: pointer; }
+.plan-edit-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.plan-badge.static { position: static; transform: none; flex: none; }
