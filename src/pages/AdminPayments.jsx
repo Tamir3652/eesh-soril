@@ -116,7 +116,8 @@ export function Settings() {
   const setPlan = (i, k, v) => setPlans(plans.map((p, j) => (j === i ? { ...p, [k]: v } : p)))
 
   async function savePlan(p) {
-    const row = { name: p.name, days: Number(p.days), price: Number(p.price), active: p.active, sort: Number(p.sort) || 0 }
+    const row = { name: p.name, days: Number(p.days), price: Number(p.price), active: p.active, sort: Number(p.sort) || 0,
+      featured: Boolean(p.featured), note: (p.note ?? '').trim() || null }
     if (!row.name || row.days <= 0 || row.price < 0) return setMsg('Багцын нэр, хоног, үнийг зөв бөглөнө үү.')
     const { error } = p.id
       ? await supabase.from('plans').update(row).eq('id', p.id)
@@ -137,7 +138,7 @@ export function Settings() {
       <h3>Эрхийн багцууд</h3>
       <div className="card table-wrap">
         <table>
-          <thead><tr><th>Нэр</th><th>Хоног</th><th>Үнэ (₮)</th><th>Дараалал</th><th>Идэвхтэй</th><th></th></tr></thead>
+          <thead><tr><th>Нэр</th><th>Хоног</th><th>Үнэ (₮)</th><th>Дараалал</th><th>Идэвхтэй</th><th>Онцгой</th><th>Нэмэлт тайлбар</th><th></th></tr></thead>
           <tbody>
             {plans.map((p, i) => (
               <tr key={p.id || 'new' + i}>
@@ -146,6 +147,9 @@ export function Settings() {
                 <td data-label="Үнэ (₮)"><input type="number" min="0" step="500" className="num-sm" value={p.price} onChange={(e) => setPlan(i, 'price', e.target.value)} /></td>
                 <td data-label="Дараалал"><input type="number" className="num-sm" value={p.sort} onChange={(e) => setPlan(i, 'sort', e.target.value)} /></td>
                 <td data-label="Идэвхтэй"><input type="checkbox" checked={p.active} onChange={(e) => setPlan(i, 'active', e.target.checked)} /></td>
+                <td data-label="Онцгой санал"><input type="checkbox" checked={Boolean(p.featured)} onChange={(e) => setPlan(i, 'featured', e.target.checked)} /></td>
+                <td data-label="Нэмэлт тайлбар"><input className="plan-note-input" value={p.note ?? ''} maxLength={140}
+                  placeholder="Жишээ нь: ЭЕШ хүртэл хамгийн хэмнэлттэй" onChange={(e) => setPlan(i, 'note', e.target.value)} /></td>
                 <td className="td-action">
                   <button className="btn sm" onClick={() => savePlan(p)}>Хадгалах</button>{' '}
                   <button className="btn sm ghost" onClick={() => removePlan(p)}>Устгах</button>
@@ -155,7 +159,8 @@ export function Settings() {
           </tbody>
         </table>
       </div>
-      <button className="btn ghost" onClick={() => setPlans([...plans, { name: '', days: 30, price: 0, active: true, sort: plans.length + 1 }])}>
+      <p className="muted small">"Онцгой" гэж тэмдэглэсэн багц сурагчдад тод өнгөөр, "Онцгой санал" гэсэн шошготой харагдана. Нэмэлт тайлбар нь үнийн доор гарна.</p>
+      <button className="btn ghost" onClick={() => setPlans([...plans, { name: '', days: 30, price: 0, active: true, sort: plans.length + 1, featured: false, note: '' }])}>
         + Шинэ багц
       </button>
 

@@ -61,16 +61,22 @@ export default function Pricing() {
 
       <div className="plans">
         {plans === null && <p>Ачаалж байна…</p>}
-        {plans?.map((p) => (
-          <div className="card plan" key={p.id}>
-            <h3>{p.name}</h3>
-            <div className="price">{money(p.price)}</div>
-            <p className="muted small">{p.days} хоног · бүх сорил</p>
-            {user
-              ? <button className="btn" disabled={busy === p.id} onClick={() => choose(p)}>{busy === p.id ? '…' : 'Сонгох'}</button>
-              : <Link to="/register" className="btn">Бүртгүүлэх</Link>}
-          </div>
-        ))}
+        {plans?.map((p) => {
+          const anyFeatured = plans.some((x) => x.featured)
+          const btnCls = 'btn' + (anyFeatured && !p.featured ? ' ghost' : '')
+          return (
+            <div className={'card plan' + (p.featured ? ' featured' : '')} key={p.id}>
+              {p.featured && <span className="plan-badge">Онцгой санал</span>}
+              <h3>{p.name}</h3>
+              <div className="price">{money(p.price)}</div>
+              <p className="muted small">{p.days} хоног, бүх сорил</p>
+              {p.note && <p className="plan-note">{p.note}</p>}
+              {user
+                ? <button className={btnCls} disabled={busy === p.id} onClick={() => choose(p)}>{busy === p.id ? '…' : 'Сонгох'}</button>
+                : <Link to="/register" className={btnCls}>Бүртгүүлэх</Link>}
+            </div>
+          )
+        })}
       </div>
       {err && <p className="error">{err}</p>}
 

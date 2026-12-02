@@ -74,8 +74,10 @@ export default function App() {
         </Routes>
       </main>
       <footer className="footer">
-        <ContactButton className="footer-contact" />
-        <div>© {new Date().getFullYear()} {SITE_NAME}</div>
+        <div className="container footer-inner">
+          <span>© {new Date().getFullYear()} {SITE_NAME}</span>
+          <ContactButton className="footer-contact" />
+        </div>
       </footer>
     </>
   )
