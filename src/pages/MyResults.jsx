@@ -27,11 +27,11 @@ export default function MyResults() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.tests?.title}</td>
-                  <td>{new Date(r.submitted_at).toLocaleString('mn-MN')}</td>
-                  <td>{fmt(r.score)} / {fmt(r.max_score)}</td>
-                  <td>{r.max_score ? Math.round((r.score / r.max_score) * 100) : 0}%</td>
-                  <td><Link to={`/result/${r.id}`}>Харах</Link></td>
+                  <td data-label="Сорил">{r.tests?.title}</td>
+                  <td data-label="Огноо">{new Date(r.submitted_at).toLocaleString('mn-MN')}</td>
+                  <td data-label="Оноо">{fmt(r.score)} / {fmt(r.max_score)}</td>
+                  <td data-label="Хувь">{r.max_score ? Math.round((r.score / r.max_score) * 100) : 0}%</td>
+                  <td className="td-action"><Link to={`/result/${r.id}`}>Харах →</Link></td>
                 </tr>
               ))}
             </tbody>

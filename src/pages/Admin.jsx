@@ -55,17 +55,17 @@ function TestList() {
         <tbody>
           {tests.map((t) => (
             <tr key={t.id}>
-              <td><input className="inline" defaultValue={t.title} onBlur={(e) => e.target.value !== t.title && saveField(t, 'title', e.target.value)} /></td>
-              <td>{t.questions?.[0]?.count ?? 0}</td>
-              <td><input className="inline num" type="number" min="1" defaultValue={t.duration_min}
+              <td data-label="Нэр"><input className="inline" defaultValue={t.title} onBlur={(e) => e.target.value !== t.title && saveField(t, 'title', e.target.value)} /></td>
+              <td data-label="Даалгавар">{t.questions?.[0]?.count ?? 0}</td>
+              <td data-label="Минут"><input className="inline num" type="number" min="1" defaultValue={t.duration_min}
                 onBlur={(e) => Number(e.target.value) !== t.duration_min && saveField(t, 'duration_min', Number(e.target.value))} /></td>
-              <td>{t.attempts?.[0]?.count ?? 0}</td>
-              <td>
+              <td data-label="Өгсөн">{t.attempts?.[0]?.count ?? 0}</td>
+              <td data-label="Төлөв">
                 <button className={'btn sm ' + (t.published ? 'ok' : 'ghost')} onClick={() => toggle(t)}>
                   {t.published ? 'Нээлттэй' : 'Хаалттай'}
                 </button>
               </td>
-              <td className="nowrap">
+              <td className="td-action">
                 <Link to={`/admin/results/${t.id}`} className="btn sm ghost">Дүн</Link>{' '}
                 <Link to={`/test/${t.id}`} className="btn sm ghost">Турших</Link>{' '}
                 {delId === t.id
@@ -243,10 +243,10 @@ function TestResults() {
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.id}>
-                  <td>{i + 1}</td><td>{r.profiles?.full_name}</td><td>{r.profiles?.school}</td><td>{r.profiles?.grade}</td>
-                  <td><b>{fmt(r.score)}</b> / {fmt(r.max_score)}</td>
-                  <td>{new Date(r.submitted_at).toLocaleString('mn-MN')}</td>
-                  <td><Link to={`/result/${r.id}`}>Харах</Link></td>
+                  <td data-label="#">{i + 1}</td><td data-label="Нэр">{r.profiles?.full_name}</td><td data-label="Сургууль">{r.profiles?.school}</td><td data-label="Анги">{r.profiles?.grade}</td>
+                  <td data-label="Оноо"><span><b>{fmt(r.score)}</b> / {fmt(r.max_score)}</span></td>
+                  <td data-label="Огноо">{new Date(r.submitted_at).toLocaleString('mn-MN')}</td>
+                  <td className="td-action"><Link to={`/result/${r.id}`}>Харах</Link></td>
                 </tr>
               ))}
             </tbody>
@@ -275,10 +275,10 @@ function Students() {
           <tbody>
             {list.map((r) => (
               <tr key={r.id}>
-                <td>{r.full_name} {r.role === 'admin' && <span className="badge">багш</span>}</td>
-                <td>{r.school}</td><td>{r.grade}</td><td>{r.phone}</td>
-                <td>{r.attempts?.[0]?.count ?? 0}</td>
-                <td>{new Date(r.created_at).toLocaleDateString('mn-MN')}</td>
+                <td data-label="Нэр"><span>{r.full_name} {r.role === 'admin' && <span className="badge">багш</span>}</span></td>
+                <td data-label="Сургууль">{r.school}</td><td data-label="Анги">{r.grade}</td><td data-label="Утас">{r.phone}</td>
+                <td data-label="Өгсөн сорил">{r.attempts?.[0]?.count ?? 0}</td>
+                <td data-label="Бүртгүүлсэн">{new Date(r.created_at).toLocaleDateString('mn-MN')}</td>
               </tr>
             ))}
           </tbody>

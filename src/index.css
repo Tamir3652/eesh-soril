@@ -14,7 +14,12 @@
   background: var(--bg);
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
+img, svg, video { max-width: 100%; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.qtext, .explain, .option, .card h2, .card h3, td { overflow-wrap: anywhere; }
+.test-body > *, .grid > *, .row > * { min-width: 0; }
 #root { flex: 1; display: flex; flex-direction: column; }
 main { flex: 1; padding-bottom: 40px; }
 a { color: var(--primary); }
@@ -90,7 +95,7 @@ input.inline.num { width: 70px; }
 .test-card .btn { margin-top: auto; align-self: flex-start; }
 .meta { color: var(--muted); font-size: 0.9rem; }
 .badge { display: inline-block; background: #eef0f6; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; }
-.badge.ok { background: #e3f6ec; color: var(--ok); }
+.badge.ok { background: #e3f6ec; color: var(--ok); align-self: flex-start; }
 .rules { line-height: 1.9; }
 
 /* Taking test */
@@ -148,9 +153,38 @@ th { background: #f8f9fc; font-weight: 600; color: var(--muted); }
 .tabs a.active { color: var(--primary); border-bottom-color: var(--primary); }
 
 @media (max-width: 720px) {
+  .container { padding: 14px 12px; }
+  .card { padding: 16px; }
+  .header-inner { padding-top: 8px; padding-bottom: 8px; gap: 6px; }
+  .logo { font-size: 1.1rem; }
+  .nav { gap: 12px; font-size: 0.95rem; width: 100%; }
+  .nav .btn.sm { margin-left: auto; }
+  .nav-user { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .test-body { grid-template-columns: 1fr; }
-  .qnav { position: static; grid-template-columns: repeat(8, 1fr); }
-  .test-top { top: 0; }
+  .qnav { position: static; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+  .test-top { top: 0; padding: 10px 14px; }
+  .timer { font-size: 1.2rem; }
+  .qtext { font-size: 1.05rem; }
+  .option { padding: 10px 12px; }
+  .hero { padding: 36px 0; }
   .hero h1 { font-size: 2rem; }
-  .nav-user { display: none; }
+  .result-head { flex-direction: column-reverse; text-align: center; }
+  .row.between { flex-wrap: wrap; }
+  .tabs a { padding: 8px 10px; }
+  .search { max-width: none; }
+  /* iPhone Safari жижиг бичигтэй талбар дээр дарахад томруулж, хуудас өргөн болдог тул 16px */
+  input, select, textarea, .mono { font-size: 16px; }
+
+  /* Хүснэгтийг утсан дээр карт хэлбэрээр */
+  .table-wrap { overflow: visible; background: transparent; border: 0; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; margin-bottom: 10px; }
+  .table-wrap td { border: 0; padding: 5px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: right; }
+  .table-wrap td::before { content: attr(data-label); color: var(--muted); font-size: 0.85rem; text-align: left; flex: none; }
+  .table-wrap td.td-action { justify-content: flex-end; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+  .table-wrap td.td-action::before { content: none; }
+  .table-wrap td input.inline { text-align: right; border-color: var(--line); min-width: 0; }
+  .table-wrap td input.inline:not(.num) { flex: 1; }
+  .table-wrap > .muted { padding: 0; }
 }
