@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase'
-import { useAuth } from '../auth.jsx'
+import { useAuth, fmtDate } from '../auth.jsx'
 
 // Нэвтэрсэн хэрэглэгч нууц үгээ солих. "Нууц үгээ мартсан" имэйлийн холбоосоор орж ирсэн үед ч энэ хуудас ашиглагдана.
 export default function Account({ recovery = false }) {
-  const { user, signOut } = useAuth()
+  const { user, signOut, isAdmin, hasPlan, paidUntil, access } = useAuth()
   const nav = useNavigate()
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
@@ -42,6 +42,25 @@ export default function Account({ recovery = false }) {
 
   return (
     <div className="container narrow">
+      {user && !recovery && !isAdmin && access && (
+        <div className="card my-plan account-plan">
+          <div>
+            <div className="muted small">Миний эрх</div>
+            {hasPlan ? (
+              <>
+                <div className="my-plan-date">{fmtDate(paidUntil)} хүртэл</div>
+                <div className="muted small">{Math.max(0, Math.ceil((paidUntil - new Date()) / 86400000))} хоног үлдсэн</div>
+              </>
+            ) : (
+              <>
+                <div className="my-plan-date">Эрхгүй</div>
+                <div className="muted small">{access.free_used ? 'Үнэгүй сорилоо ашигласан' : '1 үнэгүй сорил өгөх боломжтой'}</div>
+              </>
+            )}
+          </div>
+          <Link to="/pricing" className="btn sm">{hasPlan ? 'Эрх сунгах' : 'Эрх авах'}</Link>
+        </div>
+      )}
       <form className="card form" onSubmit={submit}>
         <h2>{recovery ? 'Шинэ нууц үг тохируулах' : 'Нууц үг солих'}</h2>
         {user && <p className="muted small">{user.email}</p>}

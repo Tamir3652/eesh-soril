@@ -15,9 +15,10 @@ function AccessBanner() {
   if (hasPlan) {
     const days = Math.ceil((paidUntil - new Date()) / 86400000)
     return (
-      <div className="banner ok">
-        ✅ Таны эрх <b>{fmtDate(paidUntil)}</b> хүртэл идэвхтэй ({days} хоног үлдсэн).
-        {days <= 5 && <> <Link to="/pricing">Сунгах</Link></>}
+      <div className={'banner ' + (days <= 5 ? 'warn' : 'ok')}>
+        <span>{days <= 5 ? '⏳' : '✅'} Таны эрх <b>{fmtDate(paidUntil)}</b> хүртэл идэвхтэй ({days} хоног үлдсэн).
+          {days <= 5 && ' Удахгүй дуусах тул сунгаарай.'}</span>
+        <Link to="/pricing" className={'btn sm' + (days <= 5 ? '' : ' ghost')}>Эрх сунгах</Link>
       </div>
     )
   }

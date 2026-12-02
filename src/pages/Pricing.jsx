@@ -6,6 +6,8 @@ import { useAuth, fmtDate } from '../auth.jsx'
 
 export const money = (n) => Number(n || 0).toLocaleString('mn-MN') + '₮'
 
+const addDays = (d, n) => new Date(new Date(d).getTime() + n * 86400000)
+
 export default function Pricing() {
   const { user, hasPlan, paidUntil, access } = useAuth()
   const [plans, setPlans] = useState(null)
@@ -48,15 +50,23 @@ export default function Pricing() {
   }
 
   const open = pending.filter((p) => p.status === 'pending')
+  const daysLeft = paidUntil ? Math.max(0, Math.ceil((paidUntil - new Date()) / 86400000)) : 0
   const hasBank = settings.account_number
 
   return (
     <div className="container narrow-wide">
-      <h2>Эрх авах</h2>
+      <h2>{user && hasPlan ? 'Эрх сунгах' : 'Эрх авах'}</h2>
       <p className="muted">Эрх идэвхтэй байх хугацаанд бүх сорилыг хязгааргүй өгч, дүн шинжилгээгээ харна.</p>
 
       {user && hasPlan && (
-        <div className="banner ok">✅ Таны эрх <b>{fmtDate(paidUntil)}</b> хүртэл идэвхтэй. Сунгавал үлдсэн хоног дээр нэмэгдэнэ.</div>
+        <div className="card my-plan">
+          <div>
+            <div className="muted small">Таны одоогийн эрх</div>
+            <div className="my-plan-date">{fmtDate(paidUntil)} хүртэл</div>
+            <div className="muted small">{daysLeft} хоног үлдсэн</div>
+          </div>
+          <p className="small my-plan-hint">Багц авбал шинэ хоног нь <b>одоогийн эрхийн дуусах өдөр дээр нэмэгдэнэ</b>, үлдсэн хоног чинь алга болохгүй.</p>
+        </div>
       )}
 
       <div className="plans">
@@ -71,8 +81,9 @@ export default function Pricing() {
               <div className="price">{money(p.price)}</div>
               <p className="muted small">{p.days} хоног, бүх сорил</p>
               {p.note && <p className="plan-note">{p.note}</p>}
+              {user && hasPlan && <p className="plan-until small">Сунгавал <b>{fmtDate(addDays(paidUntil, p.days))}</b> хүртэл</p>}
               {user
-                ? <button className={btnCls} disabled={busy === p.id} onClick={() => choose(p)}>{busy === p.id ? '…' : 'Сонгох'}</button>
+                ? <button className={btnCls} disabled={busy === p.id} onClick={() => choose(p)}>{busy === p.id ? '…' : hasPlan ? 'Сунгах' : 'Сонгох'}</button>
                 : <Link to="/register" className={btnCls}>Бүртгүүлэх</Link>}
             </div>
           )

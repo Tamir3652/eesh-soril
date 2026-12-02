@@ -384,3 +384,12 @@ tr.detail-row td { background: var(--bg); }
 .plan.featured .plan-note { color: var(--chalk); }
 .plans .plan { margin-top: 10px; }
 input.plan-note-input { min-width: 220px; }
+
+/* ---------- Миний эрх / сунгах ---------- */
+.my-plan { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 18px; }
+.my-plan-date { font-family: var(--display); font-weight: 700; font-size: 1.35rem; margin: 2px 0; }
+.my-plan-hint { max-width: 380px; margin: 0; color: var(--muted); }
+.account-plan { margin-top: 28px; margin-bottom: 0; }
+.account-plan + .form { margin-top: 16px; }
+.plan-until { margin: 0 0 6px; color: var(--ok); }
+.plan-until b { color: var(--ok); }

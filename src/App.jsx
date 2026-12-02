@@ -36,7 +36,7 @@ function Header() {
             <>
               <NavLink to="/" end>Тестүүд</NavLink>
               <NavLink to="/my">Миний дүн</NavLink>
-              {isAdmin ? <NavLink to="/admin">Багш</NavLink> : !hasPlan && <NavLink to="/pricing" className="nav-cta">Эрх авах</NavLink>}
+              {isAdmin ? <NavLink to="/admin">Багш</NavLink> : <NavLink to="/pricing" className="nav-cta">{hasPlan ? 'Эрх сунгах' : 'Эрх авах'}</NavLink>}
               <NavLink to="/account" className="nav-user" title="Нууц үг солих">👤 {profile?.full_name || user.email}</NavLink>
               <button className="btn ghost sm logout" onClick={async () => { await signOut(); nav('/') }}>Гарах</button>
             </>
