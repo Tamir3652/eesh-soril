@@ -106,6 +106,21 @@ export default function TakeTest() {
 
   const setAnswer = (qid, val) => setAnswers((a) => ({ ...a, [qid]: val }))
 
+  // Хариулт сонгомогц дараагийн даалгавар руу автоматаар шилжинэ
+  const advanceTimer = useRef(null)
+  useEffect(() => () => clearTimeout(advanceTimer.current), [])
+  function goNext() {
+    clearTimeout(advanceTimer.current)
+    setCurrent((c) => (c < questions.length - 1 ? c + 1 : c))
+  }
+  function choose(qid, letter, selected) {
+    setAnswer(qid, selected ? '' : letter)
+    if (selected) return
+    clearTimeout(advanceTimer.current)
+    // Сонголтыг харуулахын тулд богино хугацаа хүлээгээд шилжинэ
+    advanceTimer.current = setTimeout(goNext, 350)
+  }
+
   if (err && !test) return <div className="container"><p className="error">{err}</p></div>
   if (!test) return <div className="container">Ачаалж байна…</div>
 
@@ -155,7 +170,7 @@ export default function TakeTest() {
           {questions.map((x, i) => (
             <button key={x.id}
               className={'qnum' + (i === current ? ' cur' : '') + ((answers[x.id] ?? '') !== '' ? ' done' : '')}
-              onClick={() => setCurrent(i)}>
+              onClick={() => { clearTimeout(advanceTimer.current); setCurrent(i) }}>
               {x.label || i + 1}
             </button>
           ))}
@@ -176,7 +191,7 @@ export default function TakeTest() {
                 const sel = answers[q.id] === L
                 return (
                   <button key={L} className={'option' + (sel ? ' sel' : '')}
-                    onClick={() => setAnswer(q.id, sel ? '' : L)}>
+                    onClick={() => choose(q.id, L, sel)}>
                     <span className="opt-letter">{L}</span>
                     <MathText text={opt} />
                   </button>
@@ -187,14 +202,16 @@ export default function TakeTest() {
             <label className="input-answer">
               Хариулт:
               <input value={answers[q.id] ?? ''} onChange={(e) => setAnswer(q.id, e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && (answers[q.id] ?? '') !== '') goNext() }}
+                enterKeyHint="next"
                 placeholder="Хариултаа бичнэ үү" inputMode="decimal" />
             </label>
           )}
 
           <div className="row between">
-            <button className="btn ghost" disabled={current === 0} onClick={() => setCurrent(current - 1)}>← Өмнөх</button>
+            <button className="btn ghost" disabled={current === 0} onClick={() => { clearTimeout(advanceTimer.current); setCurrent(current - 1) }}>← Өмнөх</button>
             {current < questions.length - 1
-              ? <button className="btn" onClick={() => setCurrent(current + 1)}>Дараах →</button>
+              ? <button className="btn" onClick={goNext}>Дараах →</button>
               : <button className="btn ok" onClick={() => setConfirming(true)}>Дуусгах</button>}
           </div>
         </section>
