@@ -39,7 +39,7 @@ export default function Forgot() {
             <button className="btn" disabled={busy}>{busy ? 'Илгээж байна…' : 'Холбоос илгээх'}</button>
           </>
         )}
-        <p className="muted"><Link to="/login">← Нэвтрэх</Link></p>
+        <p className="muted"><Link to="/login">Нэвтрэх хуудас руу буцах</Link></p>
       </form>
     </div>
   )

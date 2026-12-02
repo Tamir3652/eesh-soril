@@ -46,12 +46,19 @@ export default function Result() {
           <h2>{test?.title ?? 'Сорил'}</h2>
           <p className="muted">Зарцуулсан хугацаа: {mins} минут</p>
         </div>
-        <div className="score-circle" style={{ '--p': pct }}>
-          <span>{fmt(attempt.score)}<small>/{fmt(attempt.max_score)}</small></span>
+        <div className="center">
+          <div className="score-circle" style={{ '--p': pct }}>
+            <span>{fmt(attempt.score)}<small>/ {fmt(attempt.max_score)} оноо</small></span>
+          </div>
+          <div className="score-pct">{pct}%</div>
         </div>
       </div>
 
       <h3>Даалгавар бүрээр</h3>
+      <div className="review-summary">
+        <span className="badge ok">Зөв: {questions.filter((q) => isCorrect(attempt.answers?.[q.id], keys[q.id]?.correct_answer)).length}</span>
+        <span className="badge">Нийт: {questions.length}</span>
+      </div>
       {questions.map((q, i) => {
         const given = attempt.answers?.[q.id] ?? ''
         const k = keys[q.id]

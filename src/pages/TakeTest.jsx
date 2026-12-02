@@ -145,6 +145,7 @@ export default function TakeTest() {
         <div>
           <b>{test.title}</b>
           <div className="muted small">{answeredCount} / {questions.length} хариулсан</div>
+          <div className="progress"><span style={{ width: `${(answeredCount / questions.length) * 100}%` }} /></div>
         </div>
         <div className={'timer' + (low ? ' low' : '')}>⏱ {left == null ? '--' : formatTime(left)}</div>
       </div>

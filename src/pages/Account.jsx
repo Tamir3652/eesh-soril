@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx'
 
 // Нэвтэрсэн хэрэглэгч нууц үгээ солих. "Нууц үгээ мартсан" имэйлийн холбоосоор орж ирсэн үед ч энэ хуудас ашиглагдана.
 export default function Account({ recovery = false }) {
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
   const nav = useNavigate()
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
@@ -51,6 +51,9 @@ export default function Account({ recovery = false }) {
         {ok && <p className="success">{ok}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Түр хүлээнэ үү…' : 'Хадгалах'}</button>
       </form>
+      {user && !recovery && (
+        <button className="btn ghost" style={{ width: '100%' }} onClick={async () => { await signOut(); nav('/') }}>Гарах</button>
+      )}
     </div>
   )
 }

@@ -31,7 +31,7 @@ export default function MyResults() {
                   <td data-label="Огноо">{new Date(r.submitted_at).toLocaleString('mn-MN')}</td>
                   <td data-label="Оноо">{fmt(r.score)} / {fmt(r.max_score)}</td>
                   <td data-label="Хувь">{r.max_score ? Math.round((r.score / r.max_score) * 100) : 0}%</td>
-                  <td className="td-action"><Link to={`/result/${r.id}`}>Харах →</Link></td>
+                  <td className="td-action"><Link to={`/result/${r.id}`}>Харах</Link></td>
                 </tr>
               ))}
             </tbody>

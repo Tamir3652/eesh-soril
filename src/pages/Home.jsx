@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { useAuth, canStartTest, fmtDate } from '../auth.jsx'
-import { SITE_NAME, SITE_TAGLINE } from '../config'
+import MathText from '../components/MathText.jsx'
+import { LETTERS } from './TakeTest.jsx'
 
 export const fmt = (n) => (n == null ? '-' : Number(n).toString())
 
@@ -33,6 +34,48 @@ function AccessBanner() {
   )
 }
 
+const DEMO = {
+  text: '$\\log_2 x + \\log_2 (x - 2) = 3$ тэгшитгэлийг бод.',
+  options: ['$2$', '$-2$', '$4$', '$6$', '$8$'],
+  answer: 2,
+  explanation: '$x(x-2) = 8$ тул $x = 4$ эсвэл $x = -2$. Логарифм тодорхойлогдохын тулд $x > 2$ байх ёстой, иймд $x = 4$.',
+}
+
+// Зочин шууд бодож үзэх жишээ даалгавар
+function DemoQuestion() {
+  const [pick, setPick] = useState(null)
+  const done = pick !== null
+  const right = pick === DEMO.answer
+  return (
+    <div className="demo" aria-label="Жишээ даалгавар">
+      <div className="demo-top">
+        <span>Жишээ даалгавар</span>
+        <span className="demo-timer">1:39:42</span>
+      </div>
+      <MathText text={DEMO.text} as="div" className="qtext" />
+      <div className={'options' + (done ? ' readonly' : '')}>
+        {DEMO.options.map((o, i) => {
+          const cls = !done ? '' : i === DEMO.answer ? ' correct' : i === pick ? ' sel-wrong' : ''
+          return (
+            <button key={i} className={'option' + cls} disabled={done} onClick={() => setPick(i)}>
+              <span className="opt-letter">{LETTERS[i]}</span><MathText text={o} />
+            </button>
+          )
+        })}
+      </div>
+      {done && (
+        <div className={'demo-result ' + (right ? 'right' : 'wrong')}>
+          <b>{right ? 'Зөв байна!' : 'Буруу байна.'}</b> <MathText text={DEMO.explanation} />
+          <div className="row gap wrap" style={{ marginTop: 12 }}>
+            <Link to="/register" className="btn sm">Бүртгүүлээд бүтэн сорил өгөх</Link>
+            <button className="btn sm ghost" onClick={() => setPick(null)}>Дахин оролдох</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Home() {
   const auth = useAuth()
   const { user } = auth
@@ -58,20 +101,22 @@ export default function Home() {
   if (!user) {
     return (
       <div className="hero">
-        <div className="container narrow center">
-          <h1>{SITE_NAME}</h1>
-          <p className="lead">{SITE_TAGLINE}</p>
-          <ul className="features">
-            <li>⏱ Жинхэнэ шалгалт шиг цаг хэмжинэ</li>
-            <li>✅ Дуусмагц оноо, зөв хариулт, тайлбар гарна</li>
-            <li>📈 Өмнөх дүнгээ хадгалж, ахицаа харна</li>
-            <li>🎁 Бүртгүүлэхэд эхний сорил үнэгүй</li>
-          </ul>
-          <div className="row center gap">
-            <Link to="/register" className="btn lg">Бүртгүүлэх</Link>
-            <Link to="/login" className="btn ghost lg">Нэвтрэх</Link>
+        <div className="container hero-grid">
+          <div>
+            <h1>Математикийн ЭЕШ-д сорилоор бэлд</h1>
+            <p className="lead">Жинхэнэ шалгалт шиг цагтай сорил өгч, алдсан даалгавар бүрийнхээ тайлбарыг шууд хар.</p>
+            <div className="hero-actions">
+              <Link to="/register" className="btn lg">Үнэгүй сорил өгөх</Link>
+              <Link to="/login" className="btn ghost lg">Нэвтрэх</Link>
+            </div>
+            <ul className="hero-facts">
+              <li><b>1</b> Бүртгүүлэхэд эхний сорил үнэгүй</li>
+              <li><b>A–E</b> ЭЕШ-ийн загвараар сонгох ба нөхөх даалгавар</li>
+              <li><b>100'</b> Жинхэнэ шалгалт шиг цаг хэмжинэ</li>
+            </ul>
+            <p className="muted small" style={{ marginTop: 24 }}><Link to="/pricing">Эрхийн багц, үнэ</Link></p>
           </div>
-          <p className="muted" style={{ marginTop: 20 }}><Link to="/pricing">Үнийн мэдээлэл →</Link></p>
+          <DemoQuestion />
         </div>
       </div>
     )
@@ -80,7 +125,7 @@ export default function Home() {
   return (
     <div className="container">
       <AccessBanner />
-      <h2>Сорилууд</h2>
+      <div className="page-title"><h2>Сорилууд</h2></div>
       {tests === null && <p>Ачаалж байна…</p>}
       {tests?.length === 0 && <p className="muted">Одоогоор нээлттэй сорил алга байна.</p>}
       <div className="grid">
@@ -94,7 +139,7 @@ export default function Home() {
                 {t.is_free && <span className="badge ok">Үнэгүй</span>}
               </div>
               {t.description && <p className="muted">{t.description}</p>}
-              <p className="meta">{t.question_count ?? 0} даалгавар · {t.duration_min} минут</p>
+              <div className="meta"><span className="chip">{t.question_count ?? 0} даалгавар</span><span className="chip">{t.duration_min} минут</span></div>
               {b && <p className="badge ok">Хамгийн өндөр: {fmt(b.score)} / {fmt(b.max_score)}</p>}
               {open
                 ? <Link to={`/test/${t.id}`} className="btn">{b ? 'Дахин өгөх' : 'Эхлэх'}</Link>
