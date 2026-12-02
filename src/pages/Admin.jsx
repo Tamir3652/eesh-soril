@@ -7,7 +7,7 @@ import { fmt } from './Home.jsx'
 import { fmtDate } from '../auth.jsx'
 import { Payments, Settings, GrantButton } from './AdminPayments.jsx'
 import BlankInputs from '../components/BlankInputs.jsx'
-import { SUBJECTS, subjectOf } from '../config'
+import { SUBJECTS, subjectOf, BOT_ENABLED } from '../config'
 import { BotPage } from './AdminBot.jsx'
 
 export default function Admin() {
@@ -20,7 +20,7 @@ export default function Admin() {
         <NavLink to="/admin/students">Сурагчид</NavLink>
         <NavLink to="/admin/payments">Төлбөр</NavLink>
         <NavLink to="/admin/settings">Үнэ, данс</NavLink>
-        <NavLink to="/admin/bot">Grok бот</NavLink>
+        {BOT_ENABLED && <NavLink to="/admin/bot">Grok бот</NavLink>}
       </div>
       <Routes>
         <Route index element={<TestList />} />
@@ -28,7 +28,7 @@ export default function Admin() {
         <Route path="students" element={<Students />} />
         <Route path="payments" element={<Payments />} />
         <Route path="settings" element={<Settings />} />
-        <Route path="bot" element={<BotPage />} />
+        {BOT_ENABLED && <Route path="bot" element={<BotPage />} />}
         <Route path="results/:id" element={<TestResults />} />
       </Routes>
     </div>

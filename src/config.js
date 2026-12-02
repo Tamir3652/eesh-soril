@@ -8,3 +8,7 @@ export const SUBJECTS = [
   { id: 'physics', name: 'Физик', icon: '⚛' },
 ]
 export const subjectOf = (id) => SUBJECTS.find((s) => s.id === id) ?? SUBJECTS[0]
+
+// Grok бот (Багш → Grok бот). Түр унтраасан — дахин асаахдаа true болгоно.
+// Унтраахад: цэс нуугдана, бот-api түлхүүрүүдийг мэдээллийн сан дээр идэвхгүй болгоно.
+export const BOT_ENABLED = false
