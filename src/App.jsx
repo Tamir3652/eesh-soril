@@ -8,6 +8,8 @@ import TakeTest from './pages/TakeTest.jsx'
 import Result from './pages/Result.jsx'
 import MyResults from './pages/MyResults.jsx'
 import Admin from './pages/Admin.jsx'
+import Account from './pages/Account.jsx'
+import Forgot from './pages/Forgot.jsx'
 
 function RequireAuth({ children, admin }) {
   const { user, isAdmin, loading, profile } = useAuth()
@@ -32,7 +34,7 @@ function Header() {
               <NavLink to="/" end>Тестүүд</NavLink>
               <NavLink to="/my">Миний дүн</NavLink>
               {isAdmin && <NavLink to="/admin">Багш</NavLink>}
-              <span className="nav-user">{profile?.full_name || user.email}</span>
+              <NavLink to="/account" className="nav-user" title="Нууц үг солих">👤 {profile?.full_name || user.email}</NavLink>
               <button className="btn ghost sm" onClick={async () => { await signOut(); nav('/') }}>Гарах</button>
             </>
           ) : (
@@ -56,6 +58,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot" element={<Forgot />} />
+          <Route path="/reset-password" element={<Account recovery />} />
+          <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
           <Route path="/test/:id" element={<RequireAuth><TakeTest /></RequireAuth>} />
           <Route path="/result/:id" element={<RequireAuth><Result /></RequireAuth>} />
           <Route path="/my" element={<RequireAuth><MyResults /></RequireAuth>} />

@@ -24,6 +24,7 @@ export default function Login() {
         <h2>Нэвтрэх</h2>
         <label>Имэйл<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Нууц үг<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <Link to="/forgot" className="small">Нууц үгээ мартсан уу?</Link>
         {err && <p className="error">{err}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Түр хүлээнэ үү…' : 'Нэвтрэх'}</button>
         <p className="muted">Бүртгэлгүй юу? <Link to="/register">Бүртгүүлэх</Link></p>
