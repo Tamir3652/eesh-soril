@@ -6,7 +6,8 @@ import { useAuth } from '../auth.jsx'
 import BlankInputs from '../components/BlankInputs.jsx'
 import { isAnswered } from '../scoring.js'
 
-export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+import { LETTERS } from '../validateTest.js'
+export { LETTERS }
 
 function formatTime(sec) {
   const s = Math.max(0, Math.floor(sec))

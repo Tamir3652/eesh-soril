@@ -14,6 +14,9 @@ React (Vite) + Supabase. Vercel дээр байршуулна.
 - `sample-tests/` — жишээ сорилын файлууд (Багшийн хэсэг → Сорил оруулах)
 - `src/config.js` — сайтын нэр
 - `src/pages/` — хуудаснууд (нүүр, бүртгэл, тест өгөх, дүн, багшийн хэсэг)
+- `src/validateTest.js` — сорилын JSON шалгах дүрэм (Багшийн хэсэг ба `npm run check:tests`)
+- `tests/` — оноо тооцох дүрмийн тест (`npm test`)
+- `CLAUDE.md`, `.claude/` — Claude Code-ийн тохиргоо (hook, skill)
 
 ## Орчны хувьсагч (Vercel → Settings → Environment Variables)
 - `VITE_SUPABASE_URL`
@@ -55,6 +58,8 @@ npm install
 cp .env.example .env   # утгуудаа бичнэ
 npm run dev
 ```
+
+Шалгах командууд: `npm run lint`, `npm test`, `npm run check:tests`, `npm run build` (GitHub дээр PR бүрт автоматаар ажиллана).
 
 ## Төлбөр ба эрх
 - Бүртгүүлсэн хэрэглэгч эхний 1 сорилыг үнэгүй өгнө (багшийн "Үнэгүй" гэж тэмдэглэсэн сорилууд тооцогдохгүй).
