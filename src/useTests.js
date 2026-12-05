@@ -9,7 +9,7 @@ export function useTests(user, subject) {
   useEffect(() => {
     if (!user) return
     let q = supabase.from('tests').select('id,title,description,duration_min,published,is_free,subject,question_count')
-      .eq('published', true).order('created_at', { ascending: false })
+      .eq('published', true).order('is_free', { ascending: false }).order('created_at', { ascending: true })
     if (subject) q = q.eq('subject', subject)
     q.then(({ data }) => setTests(data ?? []))
     supabase.from('attempts').select('test_id,score,max_score,submitted_at')

@@ -40,7 +40,7 @@ function TestList() {
   const [delId, setDelId] = useState(null)
   const [subj, setSubj] = useState('all')
   const load = () =>
-    supabase.from('tests').select('*,questions(count),attempts(count)').order('created_at', { ascending: false })
+    supabase.from('tests').select('*,questions(count),attempts(count)').order('is_free', { ascending: false }).order('created_at', { ascending: true })
       .then(({ data }) => setTests(data ?? []))
   useEffect(() => { load() }, [])
 
