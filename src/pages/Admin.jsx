@@ -60,7 +60,8 @@ function TestList() {
   if (!tests) return <p>Ачаалж байна…</p>
   if (!tests.length) return <p className="muted">Сорил алга. <Link to="/admin/import">Шинэ сорил оруулах</Link></p>
 
-  const list = tests.filter((t) => subj === 'all' || (t.subject ?? 'math') === subj)
+  const hiddenCount = tests.filter((t) => !t.published).length
+  const list = tests.filter((t) => subj === 'all' || (subj === 'hidden' ? !t.published : (t.subject ?? 'math') === subj))
   return (
     <>
     <div className="seg" style={{ marginBottom: 14 }}>
@@ -70,13 +71,14 @@ function TestList() {
           {s.icon} {s.name} ({tests.filter((t) => (t.subject ?? 'math') === s.id).length})
         </button>
       ))}
+      {hiddenCount > 0 && <button className={subj === 'hidden' ? 'active' : ''} onClick={() => setSubj('hidden')}>🙈 Нуусан ({hiddenCount})</button>}
     </div>
     <div className="card table-wrap">
       <table>
         <thead><tr><th>Нэр</th><th>Хичээл</th><th>Даалгавар</th><th>Минут</th><th>Өгсөн</th><th>Төлөв</th><th>Үнэ</th><th></th></tr></thead>
         <tbody>
           {list.map((t) => (
-            <tr key={t.id}>
+            <tr key={t.id} className={t.published ? '' : 'row-hidden'}>
               <td data-label="Нэр"><input className="inline" defaultValue={t.title} onBlur={(e) => e.target.value !== t.title && saveField(t, 'title', e.target.value)} /></td>
               <td data-label="Хичээл">
                 <select className="inline" value={t.subject ?? 'math'} onChange={(e) => saveField(t, 'subject', e.target.value)}>
@@ -88,8 +90,9 @@ function TestList() {
                 onBlur={(e) => Number(e.target.value) !== t.duration_min && saveField(t, 'duration_min', Number(e.target.value))} /></td>
               <td data-label="Өгсөн">{t.attempts?.[0]?.count ?? 0}</td>
               <td data-label="Төлөв">
-                <button className={'btn sm ' + (t.published ? 'ok' : 'ghost')} onClick={() => toggle(t)}>
-                  {t.published ? 'Нээлттэй' : 'Хаалттай'}
+                <button className={'btn sm ' + (t.published ? 'ok' : 'ghost')} onClick={() => toggle(t)}
+                  title={t.published ? 'Сурагчдаас түр нуух' : 'Сурагчдад дахин харуулах'}>
+                  {t.published ? '👁 Харагдаж байна' : '🙈 Нуусан'}
                 </button>
               </td>
               <td data-label="Үнэ">
@@ -100,6 +103,7 @@ function TestList() {
               <td className="td-action">
                 <Link to={`/admin/results/${t.id}`} className="btn sm ghost">Дүн</Link>{' '}
                 <Link to={`/test/${t.id}`} className="btn sm ghost">Турших</Link>{' '}
+                <button className="btn sm ghost" onClick={() => toggle(t)}>{t.published ? 'Түр нуух' : 'Харуулах'}</button>{' '}
                 {delId === t.id
                   ? <><button className="btn sm danger" onClick={() => remove(t.id)}>Тийм, устга</button>{' '}
                       <button className="btn sm ghost" onClick={() => setDelId(null)}>Үгүй</button></>
@@ -109,7 +113,7 @@ function TestList() {
           ))}
         </tbody>
       </table>
-      <p className="muted small">Нэр, минутыг шууд засаад өөр газар дарахад хадгалагдана. "Нээлттэй" болсон сорилыг сурагчид харна.
+      <p className="muted small">Нэр, минутыг шууд засаад өөр газар дарахад хадгалагдана. "Түр нуух" дарвал сорил сурагчдад харагдахгүй, эхлүүлэх боломжгүй болно (даалгавар, дүн нь устахгүй). "Харуулах" дарвал буцаж гарна.
         "Үнэгүй" сорилыг эрхгүй сурагч ч өгнө. Хичээлийг сольж болно.</p>
     </div>
     </>

@@ -432,3 +432,6 @@ input.plan-note-input { min-width: 220px; }
 label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-weight: 600; cursor: pointer; }
 .plan-edit-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
 .plan-badge.static { position: static; transform: none; flex: none; }
+
+/* Багш: түр нуусан сорилын мөр */
+tr.row-hidden td:not(.td-action):not([data-label="Төлөв"]) { opacity: 0.55; }

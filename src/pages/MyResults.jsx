@@ -27,7 +27,7 @@ export default function MyResults() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td data-label="Сорил">{r.tests?.title}</td>
+                  <td data-label="Сорил">{r.tests?.title ?? <span className="muted">Түр нуусан сорил</span>}</td>
                   <td data-label="Огноо">{new Date(r.submitted_at).toLocaleString('mn-MN')}</td>
                   <td data-label="Оноо">{fmt(r.score)} / {fmt(r.max_score)}</td>
                   <td data-label="Хувь">{r.max_score ? Math.round((r.score / r.max_score) * 100) : 0}%</td>
