@@ -121,7 +121,7 @@ export default function Home() {
             </div>
             <ul className="hero-facts">
               <li><b>2</b> Математик, физик — хичээлээ сонгоод сорил өг</li>
-              <li><b>1</b> Бүртгүүлэхэд эхний сорил үнэгүй</li>
+              <li><b>0₮</b> Үнэгүй сорилуудыг бүртгүүлээд шууд өгнө</li>
               <li><b>A–E</b> ЭЕШ-ийн загвараар сонгох ба нөхөх даалгавар</li>
             </ul>
             <p className="muted small" style={{ marginTop: 24 }}><Link to="/pricing">Эрхийн багц, үнэ</Link></p>

@@ -143,7 +143,7 @@ export default function TakeTest() {
           {err && <p className="error">{err}</p>}
           {needPlan ? (
             <div className="banner warn">
-              <span>🔒 Үнэгүй сорилоо ашигласан тул энэ сорилыг өгөхийн тулд эрх авах шаардлагатай.</span>
+              <span>🔒 Энэ сорил эрхтэй сурагчдад нээлттэй. Эрх аваад бүх сорилыг хязгааргүй өгөөрэй.</span>
               <Link to="/pricing" className="btn sm">Эрх авах</Link>
             </div>
           ) : (

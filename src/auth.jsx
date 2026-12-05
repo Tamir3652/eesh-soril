@@ -54,9 +54,7 @@ export const useAuth = () => useContext(AuthCtx)
 
 // Тухайн сорилыг эхлүүлэх эрхтэй эсэх (сервер дээр ч дахин шалгагдана)
 export function canStartTest(test, { isAdmin, hasPlan, access }) {
-  if (isAdmin || test.is_free || hasPlan) return true
-  if (!access?.free_used) return true
-  return access.free_test === test.id
+  return Boolean(isAdmin || test.is_free || hasPlan)
 }
 
 export const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('mn-MN') : '')

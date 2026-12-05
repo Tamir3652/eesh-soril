@@ -15,14 +15,9 @@ export default function PlanStatus({ className = '' }) {
     cta = { to: '/pricing', label: 'Эрх сунгах', ghost: days > 5 }
     tone = days <= 5 ? 'low' : 'ok'
     pct = Math.min(100, Math.round((days / 30) * 100))
-  } else if (!access.free_used) {
-    num = 1; unit = 'үнэгүй сорил'
-    title = 'Эхний сорил үнэгүй'; sub = 'Дурын сорилоо сонгоод эхлээрэй'
-    cta = { to: '/pricing', label: 'Багцууд', ghost: true }
-    tone = 'info'
   } else {
     num = 0; unit = 'хоног'
-    title = 'Эрхгүй байна'; sub = 'Бүх сорилыг хязгааргүй өгөхийн тулд эрх аваарай'
+    title = 'Эрхгүй байна'; sub = '"Үнэгүй" сорилуудыг өгч болно. Бүх сорилыг өгөхийн тулд эрх аваарай'
     cta = { to: '/pricing', label: 'Эрх авах', ghost: false }
     tone = 'low'
   }

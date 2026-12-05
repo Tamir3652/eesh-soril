@@ -435,3 +435,9 @@ label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--t
 
 /* Багш: түр нуусан сорилын мөр */
 tr.row-hidden td:not(.td-action):not([data-label="Төлөв"]) { opacity: 0.55; }
+
+/* Эрхгүй хүнд төлбөртэй сорил идэвхгүй харагдана; дарахад эрх авах санал гарна */
+.test-card.locked { cursor: pointer; background: color-mix(in srgb, var(--surface) 70%, var(--bg)); }
+.test-card.locked p, .test-card.locked .badge.ok { opacity: 0.6; }
+.test-card.locked:hover { border-color: var(--chalk); }
+.test-card .modal { cursor: default; }
